@@ -1,0 +1,19 @@
+# Credentials and Configs (DO NOT PUSH)
+config.json
+bin/config.json
+
+# Node dependencies and builds
+node_modules/
+dist/
+
+# Python build artifacts
+build/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db

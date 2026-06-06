@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoType Web Companion - AI Voice to Text</title>
+  <meta name="description" content="A premium AI-powered Voice to Text Web Companion dashboard. Record voice, upload audio, transcribe with Gemini, and refine with AI.">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- CSS Styles -->
+  <link rel="stylesheet" href="/css/styles.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. Left Sidebar: History -->
+    <aside class="sidebar" id="history-sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i data-lucide="mic" class="glow-accent"></i>
+          <span>EchoType</span>
+        </div>
+        <button id="toggle-sidebar-btn" class="icon-btn mobile-only" aria-label="Toggle Sidebar">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+
+      <div class="search-box">
+        <i data-lucide="search"></i>
+        <input type="text" id="search-input" placeholder="Search transcripts...">
+      </div>
+
+      <div class="history-list-container">
+        <h3 class="section-title">History</h3>
+        <div id="history-list" class="history-list">
+          <div class="empty-state">
+            <i data-lucide="history"></i>
+            <p>No transcript history yet</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="settings-btn" class="sidebar-btn">
+          <i data-lucide="settings"></i>
+          <span>API Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 2. Main Work Area -->
+    <main class="main-content">
+      <!-- Top Header Navigation -->
+      <header class="app-header">
+        <div class="header-left">
+          <h1 id="active-session-title">New Dictation Session</h1>
+          <span id="active-session-date" class="session-date">Ready to capture</span>
+        </div>
+        <div class="header-right">
+          <div class="engine-indicator">
+            <i data-lucide="cpu"></i>
+            <span id="current-engine-lbl">Web Speech API</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Central Panels Wrapper -->
+      <div class="panels-grid">
+        <!-- Audio Input Panel -->
+        <section class="panel glassmorphic input-panel">
+          <div class="panel-header">
+            <h2><i data-lucide="waves"></i> Audio Capture</h2>
+            <div class="tab-controls">
+              <button id="tab-record" class="tab-btn active">Record</button>
+              <button id="tab-upload" class="tab-btn">Upload File</button>
+            </div>
+          </div>
+
+          <!-- Tab 1: Live Recorder -->
+          <div id="pane-record" class="tab-pane active">
+            <div class="visualizer-container">
+              <canvas id="visualizer-canvas"></canvas>
+              <div id="recorder-timer" class="timer">00:00</div>
+            </div>
+            
+            <div class="recorder-controls">
+              <button id="record-btn" class="control-btn record">
+                <i data-lucide="mic"></i>
+                <span>Start Recording</span>
+              </button>
+              <button id="pause-record-btn" class="control-btn secondary" disabled>
+                <i data-lucide="pause"></i>
+                <span>Pause</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Upload Zone -->
+          <div id="pane-upload" class="tab-pane">
+            <div id="drop-zone" class="drop-zone">
+              <i data-lucide="upload-cloud"></i>
+              <p class="drop-title">Drag & drop your audio file here</p>
+              <p class="drop-sub">Supports MP3, WAV, M4A (Max 100MB)</p>
+              <button class="select-file-btn">Browse Files</button>
+              <input type="file" id="file-input" accept="audio/*" style="display: none;">
+            </div>
+            <div id="upload-progress-container" class="upload-progress-container hidden">
+              <div class="progress-info">
+                <span id="upload-filename">audio.mp3</span>
+                <span id="upload-pct">0%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div id="upload-progress-bar" class="progress-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Transcript Editor Panel -->
+        <section class="panel glassmorphic editor-panel">
+          <div class="panel-header">
+            <h2><i data-lucide="file-text"></i> Interactive Transcript</h2>
+            <div class="editor-actions">
+              <button id="btn-export-txt" class="action-btn-sm" title="Export as TXT"><i data-lucide="download"></i> TXT</button>
+              <button id="btn-export-srt" class="action-btn-sm" title="Export as Subtitles"><i data-lucide="file-type-2"></i> SRT</button>
+              <button id="btn-delete-session" class="action-btn-sm danger" title="Delete Session"><i data-lucide="trash-2"></i></button>
+            </div>
+          </div>
+
+          <!-- Custom Integrated Audio Player -->
+          <div id="player-container" class="player-container hidden">
+            <button id="player-play-btn" class="player-play-btn"><i data-lucide="play"></i></button>
+            <div class="player-track">
+              <div id="player-progress" class="player-progress"></div>
+              <span id="player-time" class="player-time">00:00 / 00:00</span>
+            </div>
+            <select id="player-speed" class="player-speed" aria-label="Playback Speed">
+              <option value="1">1.0x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2.0x</option>
+            </select>
+          </div>
+
+          <!-- Transcript Content Box -->
+          <div id="transcript-body" class="transcript-body">
+            <div class="empty-state">
+              <i data-lucide="edit-3"></i>
+              <p>Ready to transcribe. Click Record or Upload an audio file.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 3. Right Sidebar: AI Copilot -->
+    <aside class="copilot-panel glassmorphic" id="copilot-panel">
+      <div class="copilot-header">
+        <h2><i data-lucide="sparkles" class="glow-accent"></i> AI Analysis</h2>
+        <button id="close-copilot-btn" class="icon-btn"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="copilot-body">
+        <!-- AI Prompt Templates -->
+        <div class="analysis-actions">
+          <button id="ai-btn-summary" class="ai-action-btn">
+            <i data-lucide="list-collapse"></i>
+            <span>Summary & Minutes</span>
+          </button>
+          <button id="ai-btn-action-items" class="ai-action-btn">
+            <i data-lucide="check-square"></i>
+            <span>Extract Actions</span>
+          </button>
+          <button id="ai-btn-translate" class="ai-action-btn">
+            <i data-lucide="languages"></i>
+            <span>Translate to Spanish</span>
+          </button>
+        </div>
+
+        <div class="copilot-chat-container">
+          <h3 class="section-title">Ask AI Copilot</h3>
+          <div id="copilot-chat-history" class="copilot-chat-history">
+            <div class="chat-message assistant">
+              Hello! I can summarize the transcript, find details, or answer questions about your recorded meeting.
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <textarea id="copilot-input" placeholder="Ask AI about this transcript..."></textarea>
+            <button id="copilot-send-btn" aria-label="Send to Copilot"><i data-lucide="send"></i></button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Settings Modal Dialog -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal glassmorphic">
+      <div class="modal-header">
+        <h2>API Settings</h2>
+        <button id="close-settings-btn" class="icon-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="settings-form">
+          <div class="form-group">
+            <label for="engine-select">Default Transcription Engine</label>
+            <select id="engine-select">
+              <option value="webspeech">Native Web Speech API (Free, Browser)</option>
+              <option value="gemini">Gemini API (Highly Accurate, File Uploads)</option>
+              <option value="openai">OpenAI Whisper (Cloud)</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="gemini-key-group">
+            <label for="gemini-key-input">Gemini API Key</label>
+            <input type="password" id="gemini-key-input" placeholder="AIzaSy...">
+            <span class="field-hint">Used for audio upload, diarization, summaries, and copilot prompts. Stored in your local storage.</span>
+          </div>
+
+          <div class="form-group" id="gemini-model-group">
+            <label for="gemini-model-select">Gemini Model</label>
+            <select id="gemini-model-select">
+              <option value="gemini-1.5-flash">gemini-1.5-flash (Balanced)</option>
+              <option value="gemini-1.5-pro">gemini-1.5-pro (Reasoning)</option>
+              <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite (Ultra-fast, light)</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Next-gen light)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Fast, advanced)</option>
+            </select>
+          </div>
+
+          <div class="form-group hidden" id="openai-key-group">
+            <label for="openai-key-input">OpenAI API Key</label>
+            <input type="password" id="openai-key-input" placeholder="sk-...">
+          </div>
+
+          <button type="submit" class="submit-btn">Save Configurations</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript App Loader -->
+  <script type="module" src="/js/app.js"></script>
+  <script>
+    // Initialize Lucide icons on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

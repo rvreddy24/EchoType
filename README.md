@@ -8,8 +8,13 @@
 
 - 🎙️ **Universal Dictation**: Works in any text area across Windows (VS Code, Cursor, Chrome, Slack, Teams, Outlook, Word).
 - ⚡ **Dual-Mode Recording**:
-  - **Hold-to-Speak**: Hold `F8` (default) while speaking, release to paste.
-  - **Click-to-Speak**: Tap `F8` to toggle recording on, speak, and tap again to stop and paste.
+  - **Hold-to-Speak**: Hold your configured hotkey while speaking, release to paste.
+  - **Click-to-Speak**: Tap your configured hotkey to toggle recording on, speak, and tap it again to stop and paste.
+  - *Supported Hotkeys (Selectable in settings)*:
+    - **`F8`** (Default, recommended)
+    - **`Right Alt`** (Excellent for thumb-accessible dictation)
+    - **`Scroll Lock`**
+    - **`Caps Lock`**
 - 🧠 **Context-Aware Refinement Modes**:
   - **Standard Dictation**: Removes filler words (`um`, `uh`, `like`), cleans grammar, and punctuates.
   - **Refined Polish**: Rewrites conversational thoughts into professional, elegant English.

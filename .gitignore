@@ -1,19 +1,36 @@
 # Credentials and Configs (DO NOT PUSH)
 config.json
 bin/config.json
+memory.json
+bin/memory.json
 
-# Node dependencies and builds
-node_modules/
-dist/
-
-# Python build artifacts
+# Python virtual env and build artifacts
+py-env/
 build/
+dist/
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+tiktoken_cache/
+uv-dist/
 .ipynb_checkpoints/
+
+# Node dependencies
+node_modules/
+
+# Log / runtime output files
+flowscribe_out.txt
+flowscribe_err.txt
+debug_out.txt
+debug_err.txt
+server_error.log
+nonexistent/
 
 # OS files
 .DS_Store
 Thumbs.db
+
+# Compiled binaries (large — not needed in source repo)
+bin/*.exe
+bin-debug/*.exe
